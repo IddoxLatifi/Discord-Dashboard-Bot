@@ -82,6 +82,7 @@ NODE_ENV=development
 ```
 
 **Important Notes:**
+- **Add the Redirect Callback URL in your Discord Bot on the Discord Developer Portal `http://localhost:3000/callback`**
 - **Redis URL**: If not set, defaults to `redis://localhost:6379`
 - **Database URL**: Use the format `postgresql://username:password@host:port/database`
 - **Session Secret**: Generate a strong random string for security
@@ -381,5 +382,6 @@ For commercial projects or public publication contact me directly on Discord.
   <img src="https://github-readme-stats.vercel.app/api?username=IddoxLatifi&hide_title=false&hide_rank=false&show_icons=true&include_all_commits=true&count_private=true&disable_animations=false&theme=dracula&locale=en&hide_border=false&order=1" height="150" alt="stats graph"  />
   <img src="https://github-readme-stats.vercel.app/api/top-langs?username=IddoxLatifi&locale=en&hide_title=false&layout=compact&card_width=320&langs_count=5&theme=dracula&hide_border=false&order=2" height="150" alt="languages graph"  />
 </div>
+
 
 
