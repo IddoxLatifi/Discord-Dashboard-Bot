@@ -1,0 +1,544 @@
+// Copyright (c) 2025 IddoxLatifi | https://discord.gg/KcuMUUAP5T
+// All rights reserved.
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">
+                <i class="bi bi-shield-exclamation me-2"></i>
+                Anti-Spam Configuration
+            </h1>
+            <p class="text-muted mb-0">Configure spam protection, profanity filter, and anti-invite settings</p>
+        </div>
+        <a href="/dashboard?guildId={{guild.id}}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>
+            Back to Dashboard
+        </a>
+    </div>
+
+    <form id="antiSpamForm">
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Global Settings</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="enabled" name="enabled" 
+                                           {{#unless userPermissions.isOwner}}{{#unless userPermissions.isAdmin}}{{#unless userPermissions.modules.antiSpam.write}}disabled{{/unless}}{{/unless}}{{/unless}}>
+                                    <label class="form-check-label" for="enabled">
+                                        <strong>Enable Anti-Spam Module</strong>
+                                    </label>
+                                </div>
+                                <small class="text-muted">Enable the entire Anti-Spam protection system</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="logChannelId" class="form-label">Log Channel</label>
+                                <select class="form-select" id="logChannelId" name="logChannelId"
+                                        {{#unless userPermissions.isOwner}}{{#unless userPermissions.isAdmin}}{{#unless userPermissions.modules.antiSpam.write}}disabled{{/unless}}{{/unless}}{{/unless}}>
+                                    <option value="">No logging</option>
+                                </select>
+                                <small class="text-muted">Channel for violation logs (optional)</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            Spam Detection
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="spamEnabled" name="spam.enabled"
+                                   {{#unless userPermissions.isOwner}}{{#unless userPermissions.isAdmin}}{{#unless userPermissions.modules.antiSpam.write}}disabled{{/unless}}{{/unless}}{{/unless}}>
+                            <label class="form-check-label" for="spamEnabled">
+                                <strong>Enable Spam Detection</strong>
+                            </label>
+                        </div>
+
+                        <div id="spamSettings" style="display: none;">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label for="spamInterval" class="form-label">Detection Interval (seconds)</label>
+                                    <input type="number" class="form-control" id="spamInterval" name="spam.interval" 
+                                           min="1" max="300" value="10" required
+                                           {{#unless userPermissions.isOwner}}{{#unless userPermissions.isAdmin}}{{#unless userPermissions.modules.antiSpam.write}}disabled{{/unless}}{{/unless}}{{/unless}}>
+                                    <small class="text-muted">Time window for spam detection (1-300 seconds)</small>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="spamMaxMessages" class="form-label">Max Messages in Interval</label>
+                                    <input type="number" class="form-control" id="spamMaxMessages" name="spam.maxMessages" 
+                                           min="1" max="50" value="5" required
+                                           {{#unless userPermissions.isOwner}}{{#unless userPermissions.isAdmin}}{{#unless userPermissions.modules.antiSpam.write}}disabled{{/unless}}{{/unless}}{{/unless}}>
+                                    <small class="text-muted">Maximum messages allowed in the interval</small>
+                                </div>
+                            </div>
+
+                            <div class="row mt-3">
+                                <div class="col-md-6">
+                                    <label for="spamMaxRepeated" class="form-label">Max Repeated Messages</label>
+                                    <input type="number" class="form-control" id="spamMaxRepeated" name="spam.maxRepeated" 
+                                           min="1" max="20" value="3" required
+                                           {{#unless userPermissions.isOwner}}{{#unless userPermissions.isAdmin}}{{#unless userPermissions.modules.antiSpam.write}}disabled{{/unless}}{{/unless}}{{/unless}}>
+                                    <small class="text-muted">Maximum times the same message can be sent</small>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="spamAction" class="form-label">Action</label>
+                                    <select class="form-select" id="spamAction" name="spam.action"
+                                            {{#unless userPermissions.isOwner}}{{#unless userPermissions.isAdmin}}{{#unless userPermissions.modules.antiSpam.write}}disabled{{/unless}}{{/unless}}{{/unless}}>
+                                        <option value="mute">Mute</option>
+                                        <option value="ban">Ban</option>
+                                    </select>
+                                    <small class="text-muted">Action to take when spam is detected</small>
+                                </div>
+                            </div>
+
+                            <div class="row mt-3">
+                                <div class="col-md-6">
+                                    <label for="spamMuteDuration" class="form-label">Mute Duration (minutes)</label>
+                                    <input type="number" class="form-control" id="spamMuteDuration" name="spam.muteDuration" 
+                                           min="1" max="1440" value="5" required
+                                           {{#unless userPermissions.isOwner}}{{#unless userPermissions.isAdmin}}{{#unless userPermissions.modules.antiSpam.write}}disabled{{/unless}}{{/unless}}{{/unless}}>
+                                    <small class="text-muted">Duration of mute (1-1440 minutes)</small>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="spamMaxViolations" class="form-label">Max Violations Before Ban</label>
+                                    <input type="number" class="form-control" id="spamMaxViolations" name="spam.maxViolations" 
+                                           min="1" max="10" value="3" required
+                                           {{#unless userPermissions.isOwner}}{{#unless userPermissions.isAdmin}}{{#unless userPermissions.modules.antiSpam.write}}disabled{{/unless}}{{/unless}}{{/unless}}>
+                                    <small class="text-muted">Number of mutes before automatic ban</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-chat-dots me-2"></i>
+                            Profanity Filter
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="profanityEnabled" name="profanity.enabled"
+                                   {{#unless userPermissions.isOwner}}{{#unless userPermissions.isAdmin}}{{#unless userPermissions.modules.antiSpam.write}}disabled{{/unless}}{{/unless}}{{/unless}}>
+                            <label class="form-check-label" for="profanityEnabled">
+                                <strong>Enable Profanity Filter</strong>
+                            </label>
+                        </div>
+
+                        <div id="profanitySettings" style="display: none;">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label for="profanityAction" class="form-label">Action</label>
+                                    <select class="form-select" id="profanityAction" name="profanity.action"
+                                            {{#unless userPermissions.isOwner}}{{#unless userPermissions.isAdmin}}{{#unless userPermissions.modules.antiSpam.write}}disabled{{/unless}}{{/unless}}{{/unless}}>
+                                        <option value="mute">Mute</option>
+                                        <option value="ban">Ban</option>
+                                    </select>
+                                    <small class="text-muted">Action to take when profanity is detected</small>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="profanityMuteDuration" class="form-label">Mute Duration (minutes)</label>
+                                    <input type="number" class="form-control" id="profanityMuteDuration" name="profanity.muteDuration" 
+                                           min="1" max="1440" value="5" required
+                                           {{#unless userPermissions.isOwner}}{{#unless userPermissions.isAdmin}}{{#unless userPermissions.modules.antiSpam.write}}disabled{{/unless}}{{/unless}}{{/unless}}>
+                                    <small class="text-muted">Duration of mute (1-1440 minutes)</small>
+                                </div>
+                            </div>
+
+                            <div class="row mt-3">
+                                <div class="col-md-6">
+                                    <label for="profanityMaxViolations" class="form-label">Max Violations Before Ban</label>
+                                    <input type="number" class="form-control" id="profanityMaxViolations" name="profanity.maxViolations" 
+                                           min="1" max="10" value="3" required
+                                           {{#unless userPermissions.isOwner}}{{#unless userPermissions.isAdmin}}{{#unless userPermissions.modules.antiSpam.write}}disabled{{/unless}}{{/unless}}{{/unless}}>
+                                    <small class="text-muted">Number of warnings before automatic ban</small>
+                                </div>
+                            </div>
+
+                            <div class="mt-4">
+                                <h6>Custom Profanity Words</h6>
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <input type="text" class="form-control" id="customWord" 
+                                               placeholder="Enter custom word to filter"
+                                               {{#unless userPermissions.isOwner}}{{#unless userPermissions.isAdmin}}{{#unless userPermissions.modules.antiSpam.write}}disabled{{/unless}}{{/unless}}{{/unless}}>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <button type="button" class="btn btn-primary" onclick="addCustomWord()"
+                                                {{#unless userPermissions.isOwner}}{{#unless userPermissions.isAdmin}}{{#unless userPermissions.modules.antiSpam.write}}disabled{{/unless}}{{/unless}}{{/unless}}>
+                                            <i class="bi bi-plus-circle me-2"></i>
+                                            Add Word
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-3">
+                                    <div id="customWordsList">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-link-45deg me-2"></i>
+                            Anti-Invite Protection
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="antiInviteEnabled" name="antiInvite.enabled"
+                                   {{#unless userPermissions.isOwner}}{{#unless userPermissions.isAdmin}}{{#unless userPermissions.modules.antiSpam.write}}disabled{{/unless}}{{/unless}}{{/unless}}>
+                            <label class="form-check-label" for="antiInviteEnabled">
+                                <strong>Enable Anti-Invite Protection</strong>
+                            </label>
+                        </div>
+
+                        <div id="antiInviteSettings" style="display: none;">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label for="antiInviteAction" class="form-label">Action</label>
+                                    <select class="form-select" id="antiInviteAction" name="antiInvite.action"
+                                            {{#unless userPermissions.isOwner}}{{#unless userPermissions.isAdmin}}{{#unless userPermissions.modules.antiSpam.write}}disabled{{/unless}}{{/unless}}{{/unless}}>
+                                        <option value="mute">Mute</option>
+                                        <option value="ban">Ban</option>
+                                    </select>
+                                    <small class="text-muted">Action to take when Discord invites are detected</small>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="antiInviteMuteDuration" class="form-label">Mute Duration (minutes)</label>
+                                    <input type="number" class="form-control" id="antiInviteMuteDuration" name="antiInvite.muteDuration" 
+                                           min="1" max="1440" value="5" required
+                                           {{#unless userPermissions.isOwner}}{{#unless userPermissions.isAdmin}}{{#unless userPermissions.modules.antiSpam.write}}disabled{{/unless}}{{/unless}}{{/unless}}>
+                                    <small class="text-muted">Duration of mute (1-1440 minutes)</small>
+                                </div>
+                            </div>
+
+                            <div class="row mt-3">
+                                <div class="col-md-6">
+                                    <label for="antiInviteMaxViolations" class="form-label">Max Violations Before Ban</label>
+                                    <input type="number" class="form-control" id="antiInviteMaxViolations" name="antiInvite.maxViolations" 
+                                           min="1" max="10" value="3" required
+                                           {{#unless userPermissions.isOwner}}{{#unless userPermissions.isAdmin}}{{#unless userPermissions.modules.antiSpam.write}}disabled{{/unless}}{{/unless}}{{/unless}}>
+                                    <small class="text-muted">Number of warnings before automatic ban</small>
+                                </div>
+                            </div>
+
+                            <div class="mt-3">
+                                <div class="alert alert-info">
+                                    <i class="bi bi-info-circle me-2"></i>
+                                    <strong>Detected Invite Formats:</strong>
+                                    <ul class="mb-0 mt-2">
+                                        <li>discord.gg/[code]</li>
+                                        <li>discordapp.com/invite/[code]</li>
+                                        <li>discord.com/invite/[code]</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex gap-2">
+                    {{#if userPermissions.isOwner}}
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-2"></i>
+                            Save Configuration
+                        </button>
+                    {{else if userPermissions.isAdmin}}
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-2"></i>
+                            Save Configuration
+                        </button>
+                    {{else if userPermissions.modules.antiSpam.write}}
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-2"></i>
+                            Save Configuration
+                        </button>
+                    {{else}}
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            You have read-only access to this module
+                        </div>
+                    {{/if}}
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+let currentConfig = {};
+let channels = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadConfiguration();
+    setupEventListeners();
+});
+
+function setupEventListeners() {
+    document.getElementById('spamEnabled').addEventListener('change', function() {
+        const settings = document.getElementById('spamSettings');
+        settings.style.display = this.checked ? 'block' : 'none';
+    });
+
+    document.getElementById('profanityEnabled').addEventListener('change', function() {
+        const settings = document.getElementById('profanitySettings');
+        settings.style.display = this.checked ? 'block' : 'none';
+    });
+
+    document.getElementById('antiInviteEnabled').addEventListener('change', function() {
+        const settings = document.getElementById('antiInviteSettings');
+        settings.style.display = this.checked ? 'block' : 'none';
+    });
+
+    document.getElementById('customWord').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            addCustomWord();
+        }
+    });
+
+    document.getElementById('spamAction').addEventListener('change', toggleMuteDurationVisibility);
+    document.getElementById('profanityAction').addEventListener('change', toggleMuteDurationVisibility);
+    document.getElementById('antiInviteAction').addEventListener('change', toggleMuteDurationVisibility);
+}
+
+async function loadConfiguration() {
+    try {
+        currentConfig = JSON.parse('{{{config}}}');
+        channels = JSON.parse('{{{channels}}}');
+
+        document.getElementById('enabled').checked = currentConfig.enabled || false;
+        document.getElementById('logChannelId').value = currentConfig.logChannelId || '';
+
+        document.getElementById('spamEnabled').checked = currentConfig.spam?.enabled || false;
+        document.getElementById('spamInterval').value = (currentConfig.spam?.interval || 10000) / 1000;
+        document.getElementById('spamMaxMessages').value = currentConfig.spam?.maxMessages || 5;
+        document.getElementById('spamMaxRepeated').value = currentConfig.spam?.maxRepeated || 3;
+        document.getElementById('spamAction').value = currentConfig.spam?.action || 'mute';
+        document.getElementById('spamMuteDuration').value = currentConfig.spam?.muteDuration || 5;
+        document.getElementById('spamMaxViolations').value = currentConfig.spam?.maxViolations || 3;
+
+        document.getElementById('profanityEnabled').checked = currentConfig.profanity?.enabled || false;
+        document.getElementById('profanityAction').value = currentConfig.profanity?.action || 'mute';
+        document.getElementById('profanityMuteDuration').value = currentConfig.profanity?.muteDuration || 5;
+        document.getElementById('profanityMaxViolations').value = currentConfig.profanity?.maxViolations || 3;
+
+        document.getElementById('antiInviteEnabled').checked = currentConfig.antiInvite?.enabled || false;
+        document.getElementById('antiInviteAction').value = currentConfig.antiInvite?.action || 'mute';
+        document.getElementById('antiInviteMuteDuration').value = currentConfig.antiInvite?.muteDuration || 5;
+        document.getElementById('antiInviteMaxViolations').value = currentConfig.antiInvite?.maxViolations || 3;
+
+        populateChannelDropdown();
+
+        document.getElementById('spamSettings').style.display = currentConfig.spam?.enabled ? 'block' : 'none';
+        document.getElementById('profanitySettings').style.display = currentConfig.profanity?.enabled ? 'block' : 'none';
+        document.getElementById('antiInviteSettings').style.display = currentConfig.antiInvite?.enabled ? 'block' : 'none';
+
+        toggleMuteDurationVisibility();
+
+        await loadCustomWords();
+
+    } catch (error) {
+        console.error('Error loading configuration:', error);
+        showAlert('Error loading configuration', 'danger');
+    }
+}
+
+function populateChannelDropdown() {
+    const select = document.getElementById('logChannelId');
+    const currentValue = select.value;
+
+    select.innerHTML = '<option value="">No logging</option>';
+
+    channels.forEach(channel => {
+        const option = document.createElement('option');
+        option.value = channel.id;
+        option.textContent = `#${channel.name}`;
+        select.appendChild(option);
+    });
+
+    select.value = currentValue;
+}
+
+function toggleMuteDurationVisibility() {
+    const spamAction = document.getElementById('spamAction').value;
+    const spamMuteDuration = document.getElementById('spamMuteDuration').parentElement.parentElement;
+    spamMuteDuration.style.display = spamAction === 'mute' ? 'block' : 'none';
+
+    const profanityAction = document.getElementById('profanityAction').value;
+    const profanityMuteDuration = document.getElementById('profanityMuteDuration').parentElement.parentElement;
+    profanityMuteDuration.style.display = profanityAction === 'mute' ? 'block' : 'none';
+
+    const antiInviteAction = document.getElementById('antiInviteAction').value;
+    const antiInviteMuteDuration = document.getElementById('antiInviteMuteDuration').parentElement.parentElement;
+    antiInviteMuteDuration.style.display = antiInviteAction === 'mute' ? 'block' : 'none';
+}
+
+async function loadCustomWords() {
+    try {
+        const response = await axios.get(`/anti-spam/profanity/list?guildId={{guild.id}}`);
+        const customWordsList = document.getElementById('customWordsList');
+        
+        if (response.data.profanityList.length === 0) {
+            customWordsList.innerHTML = '<p class="text-muted">No custom words added</p>';
+            return;
+        }
+
+        customWordsList.innerHTML = response.data.profanityList.map(word => `
+            <span class="badge bg-secondary me-2 mb-2">
+                ${word}
+                <button type="button" class="btn-close btn-close-white ms-2" 
+                        onclick="removeCustomWord('${word}')" style="font-size: 0.5em;"></button>
+            </span>
+        `).join('');
+
+    } catch (error) {
+        console.error('Error loading custom words:', error);
+    }
+}
+
+async function addCustomWord() {
+    const wordInput = document.getElementById('customWord');
+    const word = wordInput.value.trim();
+
+    if (!word) {
+        showAlert('Please enter a word', 'warning');
+        return;
+    }
+
+    try {
+        const response = await axios.post(`/anti-spam/profanity/add?guildId={{guild.id}}`, { word });
+        
+        if (response.data.success) {
+            showAlert(response.data.message, 'success');
+            wordInput.value = '';
+            await loadCustomWords();
+        } else {
+            showAlert('Failed to add word', 'danger');
+        }
+    } catch (error) {
+        console.error('Error adding custom word:', error);
+        showAlert('Error adding custom word', 'danger');
+    }
+}
+
+async function removeCustomWord(word) {
+    try {
+        const response = await axios.delete(`/anti-spam/profanity/remove?guildId={{guild.id}}&word=${encodeURIComponent(word)}`);
+        
+        if (response.data.success) {
+            showAlert(response.data.message, 'success');
+            await loadCustomWords();
+        } else {
+            showAlert('Failed to remove word', 'danger');
+        }
+    } catch (error) {
+        console.error('Error removing custom word:', error);
+        showAlert('Error removing custom word', 'danger');
+    }
+}
+
+async function saveConfiguration() {
+    try {
+        const formData = new FormData(document.getElementById('antiSpamForm'));
+        
+        const config = {
+            enabled: formData.get('enabled') === 'on',
+            logChannelId: formData.get('logChannelId') || null,
+            spam: {
+                enabled: formData.get('spam.enabled') === 'on',
+                interval: parseInt(formData.get('spam.interval')) * 1000, 
+                maxMessages: parseInt(formData.get('spam.maxMessages')),
+                maxRepeated: parseInt(formData.get('spam.maxRepeated')),
+                action: formData.get('spam.action'),
+                muteDuration: parseInt(formData.get('spam.muteDuration')),
+                maxViolations: parseInt(formData.get('spam.maxViolations'))
+            },
+            profanity: {
+                enabled: formData.get('profanity.enabled') === 'on',
+                action: formData.get('profanity.action'),
+                muteDuration: parseInt(formData.get('profanity.muteDuration')),
+                maxViolations: parseInt(formData.get('profanity.maxViolations')),
+                customWords: [] 
+            },
+            antiInvite: {
+                enabled: formData.get('antiInvite.enabled') === 'on',
+                action: formData.get('antiInvite.action'),
+                muteDuration: parseInt(formData.get('antiInvite.muteDuration')),
+                maxViolations: parseInt(formData.get('antiInvite.maxViolations'))
+            }
+        };
+
+        const response = await axios.post(`/anti-spam/config?guildId={{guild.id}}`, config);
+        
+        if (response.data.success) {
+            showAlert(response.data.message, 'success');
+            currentConfig = config;
+        } else {
+            showAlert('Failed to save configuration', 'danger');
+        }
+        
+    } catch (error) {
+        console.error('Error saving configuration:', error);
+        if (error.response?.data?.details) {
+            showAlert(`Validation errors: ${error.response.data.details.join(', ')}`, 'danger');
+        } else {
+            showAlert('Error saving configuration', 'danger');
+        }
+    }
+}
+
+function showAlert(message, type) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    const container = document.querySelector('.container-fluid');
+    container.insertBefore(alertDiv, container.firstChild);
+    
+    setTimeout(() => {
+        if (alertDiv.parentNode) {
+            alertDiv.remove();
+        }
+    }, 5000);
+}
+
+document.getElementById('antiSpamForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    saveConfiguration();
+});
+</script> 

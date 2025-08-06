@@ -1,0 +1,1973 @@
+// Copyright (c) 2025 IddoxLatifi | https://discord.gg/KcuMUUAP5T
+// All rights reserved.
+<div class="discord-layout">
+
+    
+    <div class="discord-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <h1 class="h4 mb-0 text-white">
+                    <i class="bi bi-robot me-2"></i>
+                    Be Bot - Discord Mode
+                </h1>
+            </div>
+            <a href="/dashboard" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="discord-container">
+        <div class="server-sidebar">
+            <div class="server-info">
+                <div class="server-name">{{guild.name}}</div>
+                <div class="server-members">Members: {{guild.memberCount}}</div>
+            </div>
+            
+            <div class="channel-categories">
+                <div class="category-header">
+                    <i class="bi bi-hash"></i>
+                    <span>Text Channels</span>
+                </div>
+                <div id="channelList" class="channel-list">
+                    <div class="loading-channels">
+                        <i class="bi bi-arrow-clockwise spin"></i>
+                        Loading channels...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-area">
+            <div class="channel-header" id="channelHeader">
+                <div class="channel-info">
+                    <i class="bi bi-hash"></i>
+                    <span id="currentChannelName">Select a channel</span>
+                </div>
+            </div>
+
+            <div id="messagesContainer" class="messages-container">
+                <div class="welcome-message">
+                    <i class="bi bi-chat-dots fs-1 mb-3"></i>
+                    <p>Select a channel to view messages</p>
+                </div>
+            </div>
+
+            <div id="messageInput" class="message-input-area" style="display: none;">
+                <div class="input-container">
+                    <div class="input-wrapper">
+                        <input type="text" class="message-input-field" id="textMessageInput" placeholder="Message #channel">
+                        <div class="input-actions">
+                            <button class="btn btn-sm btn-outline-light" onclick="showEmbedEditor()">
+                                <i class="bi bi-card-text"></i>
+                            </button>
+                            <button class="btn btn-sm btn-primary" onclick="sendTextMessage()">
+                                <i class="bi bi-send"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="inlineEmbedEditor" class="inline-embed-editor" style="display: none;">
+    <div class="embed-editor-header">
+        <h6 class="mb-0">Create Embed Message</h6>
+        <button type="button" class="btn-close btn-close-white" onclick="hideEmbedEditor()"></button>
+    </div>
+    
+    <div class="embed-editor-content">
+        <div class="row">
+            <div class="col-lg-6">
+                <form id="embedForm">
+                    <div class="mb-3">
+                        <label for="textAboveEmbed" class="form-label">Text above Embed (Optional)</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="textAboveEmbed" placeholder="e.g., @everyone, @here, or custom message...">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="insertEmoji(document.getElementById('textAboveEmbed'))">
+                                <i class="bi bi-emoji-smile"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="embedTitle" class="form-label">Title</label>
+                        <input type="text" class="form-control" id="embedTitle" placeholder="Enter embed title...">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="embedDescription" class="form-label">Description</label>
+                        <div class="input-group">
+                            <textarea class="form-control" id="embedDescription" rows="2" placeholder="Enter embed description..."></textarea>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="insertEmoji(document.getElementById('embedDescription'))">
+                                <i class="bi bi-emoji-smile"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="embedColor" class="form-label">Color</label>
+                        <div class="color-picker-container">
+                            <input type="color" class="form-control form-control-color color-picker" id="embedColor" value="#5865f2">
+                            <div class="color-presets">
+                                <div class="color-preset" data-color="#5865f2" style="background-color: #5865f2;"></div>
+                                <div class="color-preset" data-color="#57f287" style="background-color: #57f287;"></div>
+                                <div class="color-preset" data-color="#f57f57" style="background-color: #f57f57;"></div>
+                                <div class="color-preset" data-color="#fbb848" style="background-color: #fbb848;"></div>
+                                <div class="color-preset" data-color="#eb459e" style="background-color: #eb459e;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="authorName" class="form-label">Author Name</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="authorName" placeholder="Author name">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="insertEmoji(document.getElementById('authorName'))">
+                                <i class="bi bi-emoji-smile"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="authorIcon" class="form-label">Author Icon URL</label>
+                        <input type="url" class="form-control" id="authorIcon" placeholder="https://example.com/icon.png">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="thumbnailUrl" class="form-label">Thumbnail URL</label>
+                        <input type="url" class="form-control" id="thumbnailUrl" placeholder="https://example.com/thumb.png">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="imageUrl" class="form-label">Image URL</label>
+                        <input type="url" class="form-control" id="imageUrl" placeholder="https://example.com/image.png">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="footerText" class="form-label">Footer Text</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="footerText" placeholder="Footer text">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="insertEmoji(document.getElementById('footerText'))">
+                                <i class="bi bi-emoji-smile"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="footerIcon" class="form-label">Footer Icon URL</label>
+                        <input type="url" class="form-control" id="footerIcon" placeholder="https://example.com/footer-icon.png">
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="showTimestamp">
+                            <label class="form-check-label" for="showTimestamp">
+                                Show timestamp
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Fields (Optional)</label>
+                        <div id="embedFields">
+                            <div class="embed-field mb-2">
+                                <div class="row">
+                                    <div class="col-5">
+                                        <input type="text" class="form-control" placeholder="Field name" data-field="name">
+                                    </div>
+                                    <div class="col-5">
+                                        <input type="text" class="form-control" placeholder="Field value" data-field="value">
+                                    </div>
+                                    <div class="col-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" data-field="inline">
+                                            <label class="form-check-label">Inline</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="addEmbedField()">
+                            <i class="bi bi-plus"></i> Add Field
+                        </button>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-success" onclick="previewEmbedInChat()">
+                            <i class="bi bi-eye me-2"></i>
+                            Good
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="hideEmbedEditor()">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="col-lg-6">
+                <div id="inlineEmbedPreview" class="embed-preview">
+                    <div class="embed-placeholder">
+                        <i class="bi bi-card-text text-muted fs-1 mb-3"></i>
+                        <p class="text-muted">Start editing to see the preview</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="embedPreviewInChat" class="embed-preview-in-chat" style="display: none;">
+    <div class="preview-header">
+        <span class="preview-label">Embed Preview</span>
+        <div class="preview-actions">
+            <button type="button" class="btn btn-sm btn-success" onclick="sendEmbedMessage()">
+                <i class="bi bi-send me-1"></i>
+                Send
+            </button>
+            <button type="button" class="btn btn-sm btn-warning" onclick="editEmbedPreview()">
+                <i class="bi bi-pencil me-1"></i>
+                Edit
+            </button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="cancelEmbedPreview()">
+                <i class="bi bi-x me-1"></i>
+                Cancel
+            </button>
+        </div>
+    </div>
+    <div id="embedPreviewContent" class="preview-content">
+    </div>
+</div>
+
+<div class="modal fade" id="selectorModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content dark-modal">
+            <div class="modal-header">
+                <h5 class="modal-title">Select Item</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="nav nav-tabs" id="selectorTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="emoji-tab" data-bs-toggle="tab" data-bs-target="#emojiTab" type="button" role="tab">Emojis</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="server-emoji-tab" data-bs-toggle="tab" data-bs-target="#serverEmojiTab" type="button" role="tab">Server Emojis</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="role-tab" data-bs-toggle="tab" data-bs-target="#roleTab" type="button" role="tab">Server Roles</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="channel-tab" data-bs-toggle="tab" data-bs-target="#channelTab" type="button" role="tab">Server Channels</button>
+                    </li>
+                </ul>
+                <div class="tab-content mt-3">
+                    <div class="tab-pane fade show active" id="emojiTab" role="tabpanel">
+                        <div class="row" id="emojiList">
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="serverEmojiTab" role="tabpanel">
+                        <div class="row" id="serverEmojiList">
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="roleTab" role="tabpanel">
+                        <div class="list-group" id="roleList">
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="channelTab" role="tabpanel">
+                        <div class="list-group" id="modalChannelList">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.discord-layout {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #36393f;
+}
+
+.discord-header {
+    background: #2f3136;
+    border-bottom: 1px solid #202225;
+    padding: 12px 20px;
+    z-index: 1000;
+}
+
+.discord-container {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+.server-sidebar {
+    width: 240px;
+    background: #2f3136;
+    border-right: 1px solid #202225;
+    display: flex;
+    flex-direction: column;
+}
+
+.server-info {
+    padding: 16px;
+    border-bottom: 1px solid #202225;
+}
+
+.server-name {
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 16px;
+    margin-bottom: 4px;
+}
+
+.server-members {
+    color: #b9bbbe;
+    font-size: 12px;
+}
+
+.channel-categories {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.category-header {
+    padding: 8px 16px;
+    color: #8e9297;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.channel-list {
+    padding: 0;
+}
+
+.channel-item {
+    padding: 6px 16px;
+    color: #b9bbbe;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    transition: background-color 0.1s;
+}
+
+.channel-item:hover {
+    background: rgba(79, 84, 92, 0.16);
+    color: #dcddde;
+}
+
+.channel-item.active {
+    background: rgba(79, 84, 92, 0.3);
+    color: #ffffff;
+}
+
+.channel-item i {
+    font-size: 16px;
+}
+
+.chat-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #36393f;
+}
+
+.channel-header {
+    background: #36393f;
+    border-bottom: 1px solid #202225;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.channel-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.channel-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.messages-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+}
+
+.welcome-message {
+    text-align: center;
+    color: #b9bbbe;
+    padding: 40px 20px;
+}
+
+.message-input-area {
+    background: #40444b;
+    border-top: 1px solid #202225;
+    padding: 16px;
+}
+
+.input-container {
+    background: #40444b;
+    border-radius: 8px;
+    border: 1px solid #202225;
+}
+
+.input-wrapper {
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+}
+
+.message-input-field {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: #dcddde;
+    font-size: 14px;
+    padding: 12px 0;
+    outline: none;
+}
+
+.message-input-field::placeholder {
+    color: #72767d;
+}
+
+.input-actions {
+    display: flex;
+    gap: 4px;
+}
+
+.inline-embed-editor {
+    background: #2f3136;
+    border-top: 1px solid #202225;
+    padding: 16px;
+}
+
+.embed-editor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    color: #ffffff;
+}
+
+.embed-editor-content {
+    background: #40444b;
+    border-radius: 8px;
+    padding: 16px;
+}
+
+.dark-modal {
+    background: #1a1a2e;
+    border: 1px solid #2d2d44;
+    color: #ffffff;
+}
+
+.dark-modal .modal-header {
+    background: #16213e;
+    border-bottom: 1px solid #2d2d44;
+    color: #ffffff;
+}
+
+.dark-modal .modal-body {
+    background: #1a1a2e;
+    color: #ffffff;
+}
+
+.dark-modal .nav-tabs {
+    border-bottom: 1px solid #2d2d44;
+}
+
+.dark-modal .nav-tabs .nav-link {
+    color: #b8b8d1;
+    background: transparent;
+    border: 1px solid transparent;
+}
+
+.dark-modal .nav-tabs .nav-link:hover {
+    color: #ffffff;
+    background: rgba(88, 101, 242, 0.2);
+    border-color: #2d2d44;
+}
+
+.dark-modal .nav-tabs .nav-link.active {
+    color: #ffffff;
+    background: #5865f2;
+    border-color: #5865f2;
+}
+
+.dark-modal .list-group-item {
+    background: rgba(45, 45, 68, 0.6);
+    border: 1px solid #2d2d44;
+    color: #ffffff;
+}
+
+.dark-modal .list-group-item:hover {
+    background: rgba(88, 101, 242, 0.2);
+}
+
+.dark-modal .btn-close {
+    filter: invert(1);
+}
+
+.embed-preview {
+    background: #2f3136;
+    border: 1px solid #40444b;
+    border-radius: 8px;
+    padding: 16px;
+    min-height: 200px;
+}
+
+.embed-placeholder {
+    text-align: center;
+    color: #72767d;
+}
+
+.embed-placeholder i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    display: block;
+}
+
+.text-above-embed {
+    color: #dcddde;
+    font-size: 14px;
+    line-height: 1.4;
+    margin-bottom: 8px;
+    word-wrap: break-word;
+    display: block;
+    width: 100%;
+}
+
+.embed-preview-in-chat {
+    background: #2f3136;
+    border: 1px solid #40444b;
+    border-radius: 8px;
+    margin: 16px 0;
+}
+
+.preview-header {
+    background: #202225;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #40444b;
+    border-radius: 8px 8px 0 0;
+}
+
+.preview-label {
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.preview-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.preview-content {
+    padding: 16px;
+}
+
+.message {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 2px 0;
+}
+
+.message-avatar {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+}
+
+.message-avatar img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.message-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.message-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.message-author {
+    color: #ffffff;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.message-timestamp {
+    color: #72767d;
+    font-size: 12px;
+}
+
+.message-text {
+    color: #dcddde;
+    font-size: 14px;
+    line-height: 1.4;
+    word-wrap: break-word;
+}
+
+.embed {
+    background: rgba(47, 49, 54, 0.3);
+    border-left: 4px solid #5865f2;
+    border-radius: 4px;
+    padding: 12px;
+    margin-top: 8px;
+    max-width: 520px;
+}
+
+.embed-title {
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.embed-description {
+    color: #dcddde;
+    font-size: 14px;
+    line-height: 1.4;
+    margin-bottom: 8px;
+}
+
+.embed-author {
+    color: #dcddde;
+    font-size: 12px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.embed-author img {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+}
+
+.embed-thumbnail {
+    max-width: 80px;
+    max-height: 80px;
+    border-radius: 4px;
+    margin: 8px 0;
+}
+
+.embed-image {
+    max-width: 100%;
+    max-height: 300px;
+    border-radius: 4px;
+    margin: 8px 0;
+}
+
+.embed-footer {
+    color: #72767d;
+    font-size: 12px;
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.embed-footer img {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+}
+
+.embed-fields {
+    margin: 8px 0;
+}
+
+.embed-field {
+    margin-bottom: 8px;
+}
+
+.embed-field.inline {
+    display: inline-block;
+    width: calc(50% - 4px);
+    margin-right: 8px;
+}
+
+.field-name {
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 12px;
+    margin-bottom: 2px;
+}
+
+.field-value {
+    color: #dcddde;
+    font-size: 12px;
+    line-height: 1.3;
+}
+
+.embed-field-name {
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 12px;
+    margin-bottom: 2px;
+}
+
+.embed-field-value {
+    color: #dcddde;
+    font-size: 12px;
+    line-height: 1.3;
+}
+
+.message-attachment {
+    display: block;
+    max-width: 400px;
+    max-height: 300px;
+    border-radius: 4px;
+    margin-top: 8px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.message-attachment:hover {
+    opacity: 0.8;
+}
+
+.form-control, .form-select {
+    background: #40444b;
+    border: 1px solid #202225;
+    color: #dcddde;
+}
+
+.form-control:focus, .form-select:focus {
+    background: #40444b;
+    border-color: #5865f2;
+    color: #dcddde;
+    box-shadow: 0 0 0 0.2rem rgba(88, 101, 242, 0.25);
+}
+
+.form-label {
+    color: #b9bbbe;
+    font-weight: 500;
+}
+
+.color-picker-container {
+    position: relative;
+}
+
+.color-picker {
+    width: 60px;
+    height: 40px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background: none;
+}
+
+.color-presets {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+}
+
+.color-preset {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.color-preset:hover {
+    transform: scale(1.1);
+    border-color: #ffffff;
+}
+
+.color-preset.active {
+    border-color: #ffffff;
+    box-shadow: 0 0 0 2px #5865f2;
+}
+
+.spin {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@media (max-width: 768px) {
+    .server-sidebar {
+        width: 200px;
+    }
+    
+    .discord-container {
+        flex-direction: column;
+    }
+    
+    .server-sidebar {
+        width: 100%;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid #202225;
+    }
+}
+
+.emoji-item, .server-emoji-item, .role-item, .channel-item {
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.emoji-item:hover, .server-emoji-item:hover, .role-item:hover, .channel-item:hover {
+    background: rgba(88, 101, 242, 0.2);
+}
+
+.emoji-item {
+    font-size: 24px;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+}
+
+.server-emoji-item {
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+}
+
+.role-item {
+    padding: 8px 12px;
+    border-radius: 4px;
+    background: rgba(45, 45, 68, 0.6);
+    border: 1px solid #2d2d44;
+}
+
+.role-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.channel-item {
+    padding: 8px 12px;
+    border-radius: 4px;
+    background: rgba(45, 45, 68, 0.6);
+    border: 1px solid #2d2d44;
+}
+
+.role-mention, .channel-mention, .user-mention {
+    background: rgba(88, 101, 242, 0.2);
+    color: #5865f2;
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-weight: 500;
+}
+
+.channel-mention {
+    background: rgba(116, 127, 141, 0.2);
+    color: #747f8d;
+}
+
+.user-mention {
+    background: rgba(88, 101, 242, 0.2);
+    color: #5865f2;
+}
+
+.loading-channels {
+    padding: 16px;
+    text-align: center;
+    color: #b9bbbe;
+    font-size: 14px;
+}
+</style>
+
+<script>
+let currentChannel = null;
+let currentGuildId = '{{guildId}}';
+let messages = [];
+let channels = [];
+let currentEmbedData = {};
+
+let currentTargetField = null;
+let serverData = {
+    roles: {},
+    channels: {},
+    emojis: {}
+};
+
+
+
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOMContentLoaded event fired');
+    
+    window.addEventListener('error', function(e) {
+        console.error('Global error caught:', e.error);
+        showErrorOnPage('JavaScript Error: ' + e.error.message);
+    });
+    
+    window.addEventListener('unhandledrejection', function(e) {
+        console.error('Unhandled promise rejection:', e.reason);
+        showErrorOnPage('Promise Error: ' + e.reason);
+    });
+    
+    try {
+        loadChannels();
+        setupEventListeners();
+        console.log('Initialization completed successfully');
+    } catch (error) {
+        console.error('Error during initialization:', error);
+        showErrorOnPage('Initialization Error: ' + error.message);
+    }
+});
+
+function showErrorOnPage(message) {
+    let errorDisplay = document.getElementById('errorDisplay');
+    if (!errorDisplay) {
+        errorDisplay = document.createElement('div');
+        errorDisplay.id = 'errorDisplay';
+        errorDisplay.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #dc3545;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            z-index: 9999;
+            max-width: 400px;
+            word-wrap: break-word;
+        `;
+        document.body.appendChild(errorDisplay);
+    }
+    errorDisplay.textContent = message;
+    errorDisplay.style.display = 'block';
+    
+    setTimeout(() => {
+        errorDisplay.style.display = 'none';
+    }, 10000);
+}
+
+function setupEventListeners() {
+    console.log('setupEventListeners called');
+    
+    try {
+        const embedInputs = ['textAboveEmbed', 'embedTitle', 'embedDescription', 'embedColor', 'authorName', 'authorIcon', 'thumbnailUrl', 'imageUrl', 'footerText', 'footerIcon'];
+        embedInputs.forEach(id => {
+            const element = document.getElementById(id);
+            if (element) {
+                console.log('Adding event listener to:', id);
+                element.addEventListener('input', function() {
+                    console.log('Input event fired for:', id);
+                    updateEmbedPreview();
+                });
+            } else {
+                console.warn('Element not found:', id);
+                showErrorOnPage('Missing element: ' + id);
+            }
+        });
+
+        const timestampElement = document.getElementById('showTimestamp');
+        if (timestampElement) {
+            console.log('Adding event listener to showTimestamp');
+            timestampElement.addEventListener('change', function() {
+                console.log('Timestamp checkbox changed');
+                updateEmbedPreview();
+            });
+        } else {
+            console.warn('showTimestamp element not found');
+            showErrorOnPage('Missing element: showTimestamp');
+        }
+        
+        document.addEventListener('input', function(e) {
+            if (e.target.closest('.embed-field')) {
+                console.log('Embed field input detected');
+                updateEmbedPreview();
+            }
+        });
+        
+        function setupEmbedFieldListeners() {
+            const existingFields = document.querySelectorAll('.embed-field input');
+            existingFields.forEach(input => {
+                input.addEventListener('input', function() {
+                    console.log('Existing embed field input detected');
+                    updateEmbedPreview();
+                });
+            });
+            console.log('Setup listeners for', existingFields.length, 'existing embed field inputs');
+        }
+        
+        setupEmbedFieldListeners();
+        
+        document.addEventListener('DOMNodeInserted', function(e) {
+            if (e.target.classList && e.target.classList.contains('embed-field')) {
+                console.log('New embed field added, setting up listeners');
+                const inputs = e.target.querySelectorAll('input');
+                inputs.forEach(input => {
+                    input.addEventListener('input', updateEmbedPreview);
+                });
+            }
+        });
+        
+        document.querySelectorAll('.color-preset').forEach(preset => {
+            preset.addEventListener('click', function() {
+                const color = this.dataset.color;
+                document.getElementById('embedColor').value = color;
+                updateEmbedPreview();
+                
+                document.querySelectorAll('.color-preset').forEach(p => p.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        const textInput = document.getElementById('textMessageInput');
+        if (textInput) {
+            textInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendTextMessage();
+                }
+            });
+        }
+        
+        console.log('setupEventListeners completed successfully');
+    } catch (error) {
+        console.error('Error in setupEventListeners:', error);
+        showErrorOnPage('Event Listener Error: ' + error.message);
+    }
+}
+
+async function loadChannels() {
+    try {
+        const response = await axios.get(`/module/be-bot/channels?guildId=${currentGuildId}`);
+        channels = response.data;
+        renderChannels();
+    } catch (error) {
+        console.error('Error loading channels:', error);
+        const errorMessage = error.response?.data?.error || error.message;
+        
+        if (error.response?.status === 503) {
+            document.getElementById('channelList').innerHTML = `
+                <div class="loading-channels text-warning">
+                    <i class="bi bi-arrow-clockwise spin"></i>
+                    Bot is connecting... Retrying in 3 seconds...
+                </div>
+            `;
+            setTimeout(loadChannels, 3000);
+        } else {
+            document.getElementById('channelList').innerHTML = `
+                <div class="loading-channels text-danger">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    Failed to load channels: ${errorMessage}
+                </div>
+            `;
+        }
+    }
+}
+
+function renderChannels() {
+    const container = document.getElementById('channelList');
+    
+    if (channels.length === 0) {
+        container.innerHTML = `
+            <div class="loading-channels">
+                <i class="bi bi-inbox"></i>
+                <p>No text channels found</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = channels.map(channel => `
+        <div class="channel-item" onclick="selectChannel('${channel.id}', '${channel.name}')">
+            <i class="bi bi-hash"></i>
+            <span>${channel.name}</span>
+        </div>
+    `).join('');
+}
+
+async function selectChannel(channelId, channelName) {
+    currentChannel = { id: channelId, name: channelName };
+    
+    document.getElementById('currentChannelName').textContent = channelName;
+    document.getElementById('messageInput').style.display = 'block';
+    
+    document.querySelectorAll('.channel-item').forEach(item => {
+        item.classList.remove('active');
+    });
+    
+    const channelElements = document.querySelectorAll('.channel-item');
+    for (const element of channelElements) {
+        if (element.textContent.includes(channelName)) {
+            element.classList.add('active');
+            break;
+        }
+    }
+    
+    await loadMessages(channelId);
+}
+
+async function loadMessages(channelId, limit = 50) {
+    try {
+        const response = await axios.get(`/module/be-bot/messages/${channelId}?guildId=${currentGuildId}&limit=${limit}`);
+        messages = response.data;
+        renderMessages();
+    } catch (error) {
+        console.error('Error loading messages:', error);
+        const errorMessage = error.response?.data?.error || error.message;
+        
+        if (error.response?.status === 503) {
+            document.getElementById('messagesContainer').innerHTML = `
+                <div class="welcome-message text-warning">
+                    <i class="bi bi-arrow-clockwise spin"></i>
+                    Bot is connecting... Retrying in 3 seconds...
+                </div>
+            `;
+            setTimeout(() => loadMessages(channelId, limit), 3000);
+        } else {
+            document.getElementById('messagesContainer').innerHTML = `
+                <div class="welcome-message text-danger">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    Failed to load messages: ${errorMessage}
+                </div>
+            `;
+        }
+    }
+}
+
+function renderMessages() {
+    const container = document.getElementById('messagesContainer');
+    
+    if (messages.length === 0) {
+        container.innerHTML = `
+            <div class="welcome-message">
+                <i class="bi bi-chat-dots fs-1 mb-3"></i>
+                <p>No messages in this channel</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = messages.map(message => {
+        let avatarUrl = '/public/default-avatar.svg';
+        if (message.author.avatarURL) {
+            avatarUrl = message.author.avatarURL;
+        } else if (message.author.avatar) {
+            const extension = message.author.avatar.startsWith('a_') ? 'gif' : 'png';
+            avatarUrl = `https://cdn.discordapp.com/avatars/${message.author.id}/${message.author.avatar}.${extension}`;
+        } else if (message.author.discriminator) {
+            const defaultAvatarId = parseInt(message.author.discriminator) % 5;
+            avatarUrl = `https://cdn.discordapp.com/embed/avatars/${defaultAvatarId}.png`;
+        }
+        
+        let attachedImages = '';
+        if (message.attachments && message.attachments.length > 0) {
+            attachedImages = message.attachments.map(attachment => {
+                if (attachment.contentType && attachment.contentType.startsWith('image/')) {
+                    return `<img src="${attachment.url}" alt="Attached image" class="message-attachment" style="max-width: 400px; max-height: 300px; border-radius: 4px; margin-top: 8px;">`;
+                }
+                return '';
+            }).join('');
+        }
+        
+        return `
+            <div class="message">
+                <div class="message-avatar">
+                    <img src="${avatarUrl}" alt="Avatar" onerror="this.src='/public/default-avatar.svg'">
+                </div>
+                <div class="message-content">
+                    <div class="message-header">
+                        <span class="message-author">${message.author.username}</span>
+                        <span class="message-timestamp">${formatTimestamp(message.timestamp)}</span>
+                    </div>
+                    <div class="message-text">${formatMessageContent(message.content)}</div>
+                    ${attachedImages}
+                    ${message.embeds ? message.embeds.map(embed => renderEmbed(embed)).join('') : ''}
+                </div>
+            </div>
+        `;
+    }).join('');
+    
+    container.scrollTop = container.scrollHeight;
+}
+
+function formatTimestamp(timestamp) {
+    const date = new Date(timestamp);
+    return date.toLocaleString();
+}
+
+function formatDiscordText(text) {
+    if (!text) return '';
+    
+    try {
+        text = text.replace(/<a?:([^:]+):(\d+)>/g, (match, name, id) => {
+            const isAnimated = match.startsWith('<a:');
+            const extension = isAnimated ? 'gif' : 'png';
+            return `<img src="https://cdn.discordapp.com/emojis/${id}.${extension}" alt="${name}" style="width: 20px; height: 20px; vertical-align: middle; border-radius: 2px;">`;
+        });
+        
+        text = text.replace(/<@&(\d+)>/g, (match, roleId) => {
+            const role = serverData.roles[roleId];
+            const roleName = role ? role.name : 'Unknown Role';
+            const roleColor = role ? role.color : '#99aab5';
+            return `<span class="role-mention" style="background: ${roleColor}20; color: ${roleColor}; border: 1px solid ${roleColor}40;">@${roleName}</span>`;
+        });
+        
+        text = text.replace(/<#(\d+)>/g, (match, channelId) => {
+            const channel = serverData.channels[channelId];
+            const channelName = channel ? channel.name : 'unknown-channel';
+            return `<span class="channel-mention">#${channelName}</span>`;
+        });
+        
+        text = text.replace(/<@(\d+)>/g, (match, userId) => {
+            return `<span class="user-mention">@User</span>`;
+        });
+        
+        return text;
+    } catch (error) {
+        console.error('Error in formatDiscordText:', error);
+        return text; 
+    }
+}
+
+function formatMessageContent(content) {
+    if (!content) return '';
+    
+    content = formatDiscordText(content);
+    
+    return content
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/`(.*?)`/g, '<code>$1</code>')
+        .replace(/~~(.*?)~~/g, '<del>$1</del>');
+}
+
+function renderEmbed(embed) {
+    let html = '<div class="embed" style="border-left-color: ' + (embed.color || '#5865f2') + ';">';
+    
+    if (embed.title) {
+        html += '<div class="embed-title">' + formatDiscordText(embed.title) + '</div>';
+    }
+    
+    if (embed.description) {
+        html += '<div class="embed-description">' + formatDiscordText(embed.description) + '</div>';
+    }
+    
+    if (embed.author) {
+        html += '<div class="embed-author">';
+        if (embed.author.iconURL) {
+            html += '<img src="' + embed.author.iconURL + '" alt="Author" onerror="this.style.display=\'none\'">';
+        }
+        html += formatDiscordText(embed.author.name) + '</div>';
+    }
+    
+    if (embed.thumbnail && embed.thumbnail.url) {
+        html += '<img class="embed-thumbnail" src="' + embed.thumbnail.url + '" alt="Thumbnail" onerror="this.style.display=\'none\'">';
+    }
+    
+    if (embed.image && embed.image.url) {
+        html += '<img class="embed-image" src="' + embed.image.url + '" alt="Image" onerror="this.style.display=\'none\'">';
+    }
+    
+    if (embed.fields && embed.fields.length > 0) {
+        html += '<div class="embed-fields">';
+        embed.fields.forEach(field => {
+            if (field.name && field.value) {
+                html += '<div class="embed-field">';
+                html += '<div class="embed-field-name">' + formatDiscordText(field.name) + '</div>';
+                html += '<div class="embed-field-value">' + formatDiscordText(field.value) + '</div>';
+                html += '</div>';
+            }
+        });
+        html += '</div>';
+    }
+    
+    if (embed.footer) {
+        html += '<div class="embed-footer">';
+        if (embed.footer.iconURL) {
+            html += '<img src="' + embed.footer.iconURL + '" alt="Footer" onerror="this.style.display=\'none\'">';
+        }
+        html += formatDiscordText(embed.footer.text) + '</div>';
+    }
+    
+    html += '</div>';
+    return html;
+}
+
+async function sendTextMessage() {
+    if (!currentChannel) {
+        alert('Please select a channel first');
+        return;
+    }
+    
+    const content = document.getElementById('textMessageInput').value.trim();
+    if (!content) {
+        alert('Please enter a message');
+        return;
+    }
+    
+    try {
+        const response = await axios.post('/module/be-bot/send-text', {
+            guildId: currentGuildId,
+            channelId: currentChannel.id,
+            content: content
+        });
+        
+        if (response.data.success) {
+            document.getElementById('textMessageInput').value = '';
+            await loadMessages(currentChannel.id);
+        } else {
+            alert('Failed to send message: ' + response.data.error);
+        }
+    } catch (error) {
+        console.error('Error sending message:', error);
+        alert('Error sending message');
+    }
+}
+
+function showEmbedEditor() {
+    console.log('showEmbedEditor called');
+    try {
+        if (!currentChannel) {
+            console.log('No channel selected');
+            alert('Please select a channel first');
+            return;
+        }
+        
+        const editor = document.getElementById('inlineEmbedEditor');
+        console.log('Embed editor element:', editor);
+        
+        if (editor) {
+            editor.style.display = 'block';
+            console.log('Embed editor displayed');
+            resetEmbedForm();
+            
+            setTimeout(() => {
+                console.log('Forcing initial preview update');
+                updateEmbedPreview();
+            }, 100);
+        } else {
+            console.error('Embed editor element not found');
+            showErrorOnPage('Embed editor not found');
+        }
+    } catch (error) {
+        console.error('Error in showEmbedEditor:', error);
+        showErrorOnPage('Show Editor Error: ' + error.message);
+    }
+}
+
+function hideEmbedEditor() {
+    document.getElementById('inlineEmbedEditor').style.display = 'none';
+}
+
+function updateEmbedPreview() {
+    console.log('updateEmbedPreview called');
+    try {
+        const embedData = collectEmbedData();
+        console.log('Embed data collected:', embedData);
+        
+        const container = document.getElementById('inlineEmbedPreview');
+        if (!container) {
+            console.error('Container inlineEmbedPreview not found');
+            showErrorOnPage('Preview container not found');
+            return;
+        }
+        
+        renderEmbedPreview(embedData, 'inlineEmbedPreview');
+        console.log('Embed preview rendered successfully');
+    } catch (error) {
+        console.error('Error in updateEmbedPreview:', error);
+        showErrorOnPage('Preview Error: ' + error.message);
+    }
+}
+
+function collectEmbedData() {
+    console.log('collectEmbedData called');
+    
+    function getElementValue(id, defaultValue = '') {
+        const element = document.getElementById(id);
+        if (element) {
+            return element.value || defaultValue;
+        }
+        console.warn('Element not found:', id);
+        return defaultValue;
+    }
+    
+    function getElementChecked(id, defaultValue = false) {
+        const element = document.getElementById(id);
+        if (element) {
+            return element.checked || defaultValue;
+        }
+        console.warn('Element not found:', id);
+        return defaultValue;
+    }
+    
+    const fields = [];
+    const fieldDivs = document.querySelectorAll('.embed-field');
+    console.log('Found embed field divs:', fieldDivs.length);
+    
+    fieldDivs.forEach((fieldDiv, index) => {
+        const nameInput = fieldDiv.querySelector('[data-field="name"]');
+        const valueInput = fieldDiv.querySelector('[data-field="value"]');
+        const inlineCheckbox = fieldDiv.querySelector('[data-field="inline"]');
+        
+        console.log(`Field ${index}:`, {
+            nameInput: !!nameInput,
+            valueInput: !!valueInput,
+            inlineCheckbox: !!inlineCheckbox
+        });
+        
+        if (nameInput && valueInput && nameInput.value.trim() && valueInput.value.trim()) {
+            fields.push({
+                name: nameInput.value.trim(),
+                value: valueInput.value.trim(),
+                inline: inlineCheckbox ? inlineCheckbox.checked : false
+            });
+        }
+    });
+
+    const embedData = {
+        textAboveEmbed: getElementValue('textAboveEmbed'),
+        title: getElementValue('embedTitle'),
+        description: getElementValue('embedDescription'),
+        color: getElementValue('embedColor', '#5865f2'),
+        author: {
+            name: getElementValue('authorName'),
+            iconURL: getElementValue('authorIcon')
+        },
+        thumbnail: getElementValue('thumbnailUrl'),
+        image: getElementValue('imageUrl'),
+        footer: {
+            text: getElementValue('footerText'),
+            iconURL: getElementValue('footerIcon')
+        },
+        timestamp: getElementChecked('showTimestamp'),
+        fields: fields
+    };
+    
+    console.log('Embed data collected successfully:', embedData);
+    return embedData;
+}
+
+function renderEmbedPreview(embedData, containerId) {
+    console.log('renderEmbedPreview called with containerId:', containerId);
+    const container = document.getElementById(containerId);
+    console.log('Container found:', container);
+    
+    if (!embedData.title && !embedData.description) {
+        console.log('No title or description, showing placeholder');
+        container.innerHTML = `
+            <div class="embed-placeholder">
+                <i class="bi bi-card-text text-muted fs-1 mb-3"></i>
+                <p class="text-muted">Start editing to see the preview</p>
+            </div>
+        `;
+        return;
+    }
+    
+    let html = '';
+    
+    if (embedData.textAboveEmbed) {
+        html += '<div class="text-above-embed">' + formatDiscordText(embedData.textAboveEmbed) + '</div>';
+    }
+    
+    html += '<div class="embed" style="border-left-color: ' + embedData.color + ';">';
+    
+    if (embedData.title) {
+        html += '<div class="embed-title">' + formatDiscordText(embedData.title) + '</div>';
+    }
+    
+    if (embedData.description) {
+        html += '<div class="embed-description">' + formatDiscordText(embedData.description) + '</div>';
+    }
+    
+    if (embedData.author.name) {
+        html += '<div class="embed-author">';
+        if (embedData.author.iconURL) {
+            html += '<img src="' + embedData.author.iconURL + '" alt="Author">';
+        }
+        html += formatDiscordText(embedData.author.name) + '</div>';
+    }
+    
+    if (embedData.thumbnail) {
+        html += '<img class="embed-thumbnail" src="' + embedData.thumbnail + '" alt="Thumbnail">';
+    }
+    
+    if (embedData.image) {
+        html += '<img class="embed-image" src="' + embedData.image + '" alt="Image">';
+    }
+    
+    if (embedData.fields && embedData.fields.length > 0) {
+        html += '<div class="embed-fields">';
+        embedData.fields.forEach(field => {
+            const inlineClass = field.inline ? 'inline' : '';
+            html += '<div class="embed-field ' + inlineClass + '">';
+            html += '<div class="embed-field-name">' + formatDiscordText(field.name) + '</div>';
+            html += '<div class="embed-field-value">' + formatDiscordText(field.value) + '</div>';
+            html += '</div>';
+        });
+        html += '</div>';
+    }
+    
+    if (embedData.footer.text) {
+        html += '<div class="embed-footer">';
+        if (embedData.footer.iconURL) {
+            html += '<img src="' + embedData.footer.iconURL + '" alt="Footer">';
+        }
+        html += formatDiscordText(embedData.footer.text);
+        if (embedData.timestamp) {
+            html += ' • Today at 12:00 PM';
+        }
+        html += '</div>';
+    } else if (embedData.timestamp) {
+        html += '<div class="embed-footer">Today at 12:00 PM</div>';
+    }
+    
+    html += '</div>';
+    
+    container.innerHTML = html;
+}
+
+function previewEmbedInChat() {
+    console.log('previewEmbedInChat called');
+    try {
+        const embedData = collectEmbedData();
+        console.log('Embed data for preview:', embedData);
+        
+        if (!embedData.title && !embedData.description) {
+            console.log('No title or description found');
+            alert('Please add a title or description to your embed');
+            return;
+        }
+        
+        currentEmbedData = embedData;
+        console.log('Current embed data stored');
+        
+        hideEmbedEditor();
+        console.log('Embed editor hidden');
+        
+        showEmbedPreviewInChat(embedData);
+        console.log('Preview shown in chat');
+    } catch (error) {
+        console.error('Error in previewEmbedInChat:', error);
+        showErrorOnPage('Preview Error: ' + error.message);
+    }
+}
+
+function showEmbedPreviewInChat(embedData) {
+    const previewContainer = document.getElementById('embedPreviewInChat');
+    const contentContainer = document.getElementById('embedPreviewContent');
+    
+    let html = '';
+    
+    if (embedData.textAboveEmbed) {
+        html += '<div class="text-above-embed">' + formatDiscordText(embedData.textAboveEmbed) + '</div>';
+    }
+    
+    html += '<div class="embed" style="border-left-color: ' + embedData.color + ';">';
+    
+    if (embedData.title) {
+        html += '<div class="embed-title">' + formatDiscordText(embedData.title) + '</div>';
+    }
+    
+    if (embedData.description) {
+        html += '<div class="embed-description">' + formatDiscordText(embedData.description) + '</div>';
+    }
+    
+    if (embedData.author.name) {
+        html += '<div class="embed-author">';
+        if (embedData.author.iconURL) {
+            html += '<img src="' + embedData.author.iconURL + '" alt="Author">';
+        }
+        html += formatDiscordText(embedData.author.name) + '</div>';
+    }
+    
+    if (embedData.thumbnail) {
+        html += '<img class="embed-thumbnail" src="' + embedData.thumbnail + '" alt="Thumbnail">';
+    }
+    
+    if (embedData.image) {
+        html += '<img class="embed-image" src="' + embedData.image + '" alt="Image">';
+    }
+    
+    if (embedData.fields && embedData.fields.length > 0) {
+        html += '<div class="embed-fields">';
+        embedData.fields.forEach(field => {
+            const inlineClass = field.inline ? 'inline' : '';
+            html += '<div class="embed-field ' + inlineClass + '">';
+            html += '<div class="embed-field-name">' + formatDiscordText(field.name) + '</div>';
+            html += '<div class="embed-field-value">' + formatDiscordText(field.value) + '</div>';
+            html += '</div>';
+        });
+        html += '</div>';
+    }
+    
+    if (embedData.footer.text) {
+        html += '<div class="embed-footer">';
+        if (embedData.footer.iconURL) {
+            html += '<img src="' + embedData.footer.iconURL + '" alt="Footer">';
+        }
+        html += formatDiscordText(embedData.footer.text);
+        if (embedData.timestamp) {
+            html += ' • Today at 12:00 PM';
+        }
+        html += '</div>';
+    } else if (embedData.timestamp) {
+        html += '<div class="embed-footer">Today at 12:00 PM</div>';
+    }
+    
+    html += '</div>';
+    
+    contentContainer.innerHTML = html;
+    previewContainer.style.display = 'block';
+    
+    previewContainer.scrollIntoView({ behavior: 'smooth' });
+}
+
+function editEmbedPreview() {
+    loadEmbedDataIntoForm(currentEmbedData);
+    
+    document.getElementById('embedPreviewInChat').style.display = 'none';
+    
+    showEmbedEditor();
+}
+
+function loadEmbedDataIntoForm(embedData) {
+    document.getElementById('textAboveEmbed').value = embedData.textAboveEmbed || '';
+    document.getElementById('embedTitle').value = embedData.title || '';
+    document.getElementById('embedDescription').value = embedData.description || '';
+    document.getElementById('embedColor').value = embedData.color || '#5865f2';
+    document.getElementById('authorName').value = embedData.author?.name || '';
+    document.getElementById('authorIcon').value = embedData.author?.iconURL || '';
+    document.getElementById('thumbnailUrl').value = embedData.thumbnail || '';
+    document.getElementById('imageUrl').value = embedData.image || '';
+    document.getElementById('footerText').value = embedData.footer?.text || '';
+    document.getElementById('footerIcon').value = embedData.footer?.iconURL || '';
+    document.getElementById('showTimestamp').checked = embedData.timestamp || false;
+    
+    updateEmbedPreview();
+}
+
+function cancelEmbedPreview() {
+    document.getElementById('embedPreviewInChat').style.display = 'none';
+    currentEmbedData = {};
+}
+
+async function sendEmbedMessage() {
+    if (!currentChannel) {
+        alert('Please select a channel first');
+        return;
+    }
+    
+    if (!currentEmbedData.title && !currentEmbedData.description) {
+        alert('Please create an embed first');
+        return;
+    }
+    
+    try {
+        const response = await axios.post('/module/be-bot/send-embed', {
+            guildId: currentGuildId,
+            channelId: currentChannel.id,
+            embedData: currentEmbedData
+        });
+        
+        if (response.data.success) {
+            document.getElementById('embedPreviewInChat').style.display = 'none';
+            
+            resetEmbedForm();
+            
+            currentEmbedData = {};
+            
+            await loadMessages(currentChannel.id);
+        } else {
+            alert('Failed to send embed: ' + response.data.error);
+        }
+    } catch (error) {
+        console.error('Error sending embed:', error);
+        alert('Error sending embed');
+    }
+}
+
+function resetEmbedForm() {
+    console.log('resetEmbedForm called');
+    try {
+        const form = document.getElementById('embedForm');
+        console.log('Form element:', form);
+        
+        if (form) {
+            form.reset();
+            console.log('Form reset successfully');
+            
+            const colorInput = document.getElementById('embedColor');
+            if (colorInput) {
+                colorInput.value = '#5865f2';
+                console.log('Default color set');
+            }
+            
+            const previewContainer = document.getElementById('inlineEmbedPreview');
+            if (previewContainer) {
+                previewContainer.innerHTML = `
+                    <div class="embed-placeholder">
+                        <i class="bi bi-card-text text-muted fs-1 mb-3"></i>
+                        <p class="text-muted">Start editing to see the preview</p>
+                    </div>
+                `;
+                console.log('Preview container cleared');
+            }
+            
+            const embedFieldInputs = document.querySelectorAll('.embed-field input');
+            embedFieldInputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    console.log('Reset form field input detected');
+                    updateEmbedPreview();
+                });
+            });
+            console.log('Setup listeners for', embedFieldInputs.length, 'reset form field inputs');
+            
+            updateEmbedPreview();
+        } else {
+            console.error('Form element not found');
+            showErrorOnPage('Embed form not found');
+        }
+    } catch (error) {
+        console.error('Error in resetEmbedForm:', error);
+        showErrorOnPage('Reset Form Error: ' + error.message);
+    }
+}
+
+function insertEmoji(fieldElement) {
+    currentTargetField = fieldElement;
+    const modalElement = document.getElementById('selectorModal');
+    const modal = new bootstrap.Modal(modalElement);
+    modal.show();
+    
+    loadServerData();
+}
+
+function loadServerData() {
+    loadEmojis();
+    loadServerEmojis();
+    loadServerRoles();
+    loadServerChannels();
+}
+
+function loadEmojis() {
+    const emojiList = document.getElementById('emojiList');
+    const commonEmojis = ['😀', '😃', '😄', '😁', '😆', '😅', '😂', '🤣', '😊', '😇', '🙂', '🙃', '😉', '😌', '😍', '🥰', '😘', '😗', '😙', '😚', '😋', '😛', '😝', '😜', '🤪', '🤨', '🧐', '🤓', '😎', '🤩', '🥳', '😏', '😒', '😞', '😔', '😟', '😕', '🙁', '☹️', '😣', '😖', '😫', '😩', '🥺', '😢', '😭', '😤', '😠', '😡', '🤬', '🤯', '😳', '🥵', '🥶', '😱', '😨', '😰', '😥', '😓', '🤗', '🤔', '🤭', '🤫', '🤥', '😶', '😐', '😑', '😯', '😦', '😧', '😮', '😲', '🥱', '😴', '🤤', '😪', '😵', '🤐', '🥴', '🤢', '🤮', '🤧', '😷', '🤒', '🤕', '🤑', '🤠', '💩', '👻', '💀', '☠️', '👽', '👾', '🤖', '😺', '😸', '😹', '😻', '😼', '😽', '🙀', '😿', '😾'];
+    
+    emojiList.innerHTML = commonEmojis.map(emoji => `
+        <div class="col-auto">
+            <div class="emoji-item" onclick="selectItem('${emoji}')">${emoji}</div>
+        </div>
+    `).join('');
+}
+
+async function loadServerEmojis() {
+    try {
+        const response = await axios.get(`/module/be-bot/server-data?guildId=${currentGuildId}&type=emojis`);
+        const serverEmojiList = document.getElementById('serverEmojiList');
+        
+        if (response.data.length > 0) {
+            response.data.forEach(emoji => {
+                serverData.emojis[emoji.id] = emoji;
+            });
+            
+            serverEmojiList.innerHTML = response.data.map(emoji => {
+                const emojiCode = emoji.animated ? `<a:${emoji.name}:${emoji.id}>` : `<:${emoji.name}:${emoji.id}>`;
+                return `
+                    <div class="col-auto">
+                        <div class="server-emoji-item" onclick="selectItem('${emojiCode}')">
+                            <img src="${emoji.url}" alt="${emoji.name}" style="width: 24px; height: 24px;">
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        } else {
+            serverEmojiList.innerHTML = '<div class="col-12 text-center text-muted">No server emojis found</div>';
+        }
+    } catch (error) {
+        console.error('Error loading server emojis:', error);
+        document.getElementById('serverEmojiList').innerHTML = '<div class="col-12 text-center text-muted">Error loading server emojis</div>';
+    }
+}
+
+async function loadServerRoles() {
+    try {
+        const response = await axios.get(`/module/be-bot/server-data?guildId=${currentGuildId}&type=roles`);
+        const roleList = document.getElementById('roleList');
+        
+        if (response.data.length > 0) {
+            response.data.forEach(role => {
+                serverData.roles[role.id] = role;
+            });
+            
+            roleList.innerHTML = response.data.map(role => `
+                <div class="role-item" onclick="selectItem('<@&${role.id}>')">
+                    <div class="role-color" style="background-color: ${role.color || '#99aab5'};"></div>
+                    <span>${role.name}</span>
+                </div>
+            `).join('');
+        } else {
+            roleList.innerHTML = '<div class="text-center text-muted">No server roles found</div>';
+        }
+    } catch (error) {
+        console.error('Error loading server roles:', error);
+        document.getElementById('roleList').innerHTML = '<div class="text-center text-muted">Error loading server roles</div>';
+    }
+}
+
+async function loadServerChannels() {
+    try {
+        const response = await axios.get(`/module/be-bot/server-data?guildId=${currentGuildId}&type=channels`);
+        const channelList = document.getElementById('modalChannelList');
+        
+        if (response.data.length > 0) {
+            response.data.forEach(channel => {
+                serverData.channels[channel.id] = channel;
+            });
+            
+            channelList.innerHTML = response.data.map(channel => `
+                <div class="list-group-item channel-item" onclick="selectItem('<#${channel.id}>')">
+                    <i class="bi bi-hash me-2"></i>
+                    <span>${channel.name}</span>
+                </div>
+            `).join('');
+        } else {
+            channelList.innerHTML = '<div class="text-center text-muted">No server channels found</div>';
+        }
+    } catch (error) {
+        console.error('Error loading server channels:', error);
+        document.getElementById('modalChannelList').innerHTML = '<div class="text-center text-muted">Error loading server channels</div>';
+    }
+}
+
+function selectItem(item) {
+    if (currentTargetField) {
+        const field = currentTargetField;
+        const start = field.selectionStart;
+        const end = field.selectionEnd;
+        const value = field.value;
+        
+        field.value = value.substring(0, start) + item + value.substring(end);
+        field.setSelectionRange(start + item.length, start + item.length);
+        field.focus();
+        
+        updateEmbedPreview();
+    }
+    
+    const modalElement = document.getElementById('selectorModal');
+    const modal = bootstrap.Modal.getInstance(modalElement);
+    if (modal) {
+        modal.hide();
+    }
+}
+
+function addEmbedField() {
+    console.log('addEmbedField called');
+    try {
+        const fieldsContainer = document.getElementById('embedFields');
+        if (!fieldsContainer) {
+            console.error('embedFields container not found');
+            showErrorOnPage('Embed fields container not found');
+            return;
+        }
+        
+        const fieldDiv = document.createElement('div');
+        fieldDiv.className = 'embed-field mb-2';
+        fieldDiv.innerHTML = `
+            <div class="row">
+                <div class="col-5">
+                    <input type="text" class="form-control" placeholder="Field name" data-field="name">
+                </div>
+                <div class="col-5">
+                    <input type="text" class="form-control" placeholder="Field value" data-field="value">
+                </div>
+                <div class="col-2">
+                    <div class="d-flex align-items-center">
+                        <div class="form-check me-2">
+                            <input class="form-check-input" type="checkbox" data-field="inline">
+                            <label class="form-check-label">Inline</label>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeEmbedField(this)">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        fieldsContainer.appendChild(fieldDiv);
+        console.log('Embed field added successfully');
+        
+        const inputs = fieldDiv.querySelectorAll('input');
+        inputs.forEach(input => {
+            input.addEventListener('input', function() {
+                console.log('New embed field input detected');
+                updateEmbedPreview();
+            });
+        });
+        
+        updateEmbedPreview();
+    } catch (error) {
+        console.error('Error in addEmbedField:', error);
+        showErrorOnPage('Add Field Error: ' + error.message);
+    }
+}
+
+function removeEmbedField(button) {
+    console.log('removeEmbedField called');
+    try {
+        const fieldDiv = button.closest('.embed-field');
+        if (fieldDiv) {
+            fieldDiv.remove();
+            console.log('Embed field removed successfully');
+            updateEmbedPreview();
+        } else {
+            console.error('Embed field not found');
+        }
+    } catch (error) {
+        console.error('Error in removeEmbedField:', error);
+        showErrorOnPage('Remove Field Error: ' + error.message);
+    }
+}
+
+</script> 

@@ -1,0 +1,367 @@
+// Copyright (c) 2025 IddoxLatifi | https://discord.gg/KcuMUUAP5T
+// All rights reserved.
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">
+                <i class="bi bi-arrow-repeat me-2"></i>
+                Status Rotator
+            </h1>
+            <p class="text-muted mb-0">Configure automatic bot status rotation</p>
+        </div>
+        <a href="/dashboard" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>
+            Back to Dashboard
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Configuration</h5>
+                </div>
+                <div class="card-body">
+                    <form id="statusRotatorForm">
+                        <div class="mb-4">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="enabled" name="enabled" 
+                                       {{#unless userPermissions.isOwner}}{{#unless userPermissions.modules.statusRotator.write}}disabled{{/unless}}{{/unless}}>
+                                <label class="form-check-label" for="enabled">
+                                    <strong>Enable Status Rotator</strong>
+                                </label>
+                            </div>
+                            <small class="text-muted">Turn on automatic status rotation for this server</small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="interval" class="form-label">Rotation Interval (seconds)</label>
+                            <input type="number" class="form-control" id="interval" name="interval" 
+                                   min="5" max="3600" value="30" required
+                                   {{#unless userPermissions.isOwner}}{{#unless userPermissions.modules.statusRotator.write}}disabled{{/unless}}{{/unless}}>
+                            <small class="text-muted">Minimum: 5 seconds, Maximum: 3600 seconds (1 hour)</small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Status Messages (up to 5)</label>
+                            <div id="statusContainer">
+                            </div>
+                            <button type="button" class="btn btn-outline-primary btn-sm mt-2" onclick="addStatus()">
+                                <i class="bi bi-plus-circle me-1"></i>
+                                Add Status
+                            </button>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            {{#if userPermissions.isOwner}}
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle me-2"></i>
+                                    Save Configuration
+                                </button>
+                                <button type="button" class="btn btn-outline-info" onclick="testStatus()">
+                                    <i class="bi bi-play-circle me-2"></i>
+                                    Test Current Status
+                                </button>
+                            {{else if userPermissions.modules.statusRotator.write}}
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle me-2"></i>
+                                    Save Configuration
+                                </button>
+                                <button type="button" class="btn btn-outline-info" onclick="testStatus()">
+                                    <i class="bi bi-play-circle me-2"></i>
+                                    Test Current Status
+                                </button>
+                            {{else}}
+                                <div class="alert alert-warning">
+                                    <i class="bi bi-exclamation-triangle me-2"></i>
+                                    You have read-only access to this module
+                                </div>
+                            {{/if}}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Current Status</h5>
+                </div>
+                <div class="card-body">
+                    <div id="currentStatus" class="text-center py-4">
+                        <i class="bi bi-hourglass text-muted fs-1 mb-3"></i>
+                        <p class="text-muted">No status configured</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">Help</h6>
+                </div>
+                <div class="card-body">
+                    <h6>Status Types:</h6>
+                    <ul class="list-unstyled small">
+                        <li><strong>Playing:</strong> "Playing [text]"</li>
+                        <li><strong>Watching:</strong> "Watching [text]"</li>
+                        <li><strong>Listening:</strong> "Listening to [text]"</li>
+                        <li><strong>Streaming:</strong> "Streaming [text]" (requires URL)</li>
+                        <li><strong>Competing:</strong> "Competing in [text]"</li>
+                    </ul>
+                    <small class="text-muted">
+                        URLs are only used for Streaming and Watching types.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentConfig = {
+    enabled: false,
+    statuses: [],
+    interval: 30000
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadConfiguration();
+});
+
+function addStatus(savedStatus = null) {
+    const container = document.getElementById('statusContainer');
+    const statusCount = container.children.length;
+    
+    if (statusCount >= 5) {
+        alert('Maximum 5 status messages allowed');
+        return;
+    }
+
+    const statusDiv = document.createElement('div');
+    statusDiv.className = 'card mb-3';
+    statusDiv.innerHTML = `
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <h6 class="card-title mb-0">Status ${statusCount + 1}</h6>
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeStatus(this)">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <label class="form-label">Type</label>
+                    <select class="form-select" name="statusType[]" onchange="toggleUrlField(this)">
+                        <option value="playing" ${savedStatus?.type === 'playing' ? 'selected' : ''}>Playing</option>
+                        <option value="watching" ${savedStatus?.type === 'watching' ? 'selected' : ''}>Watching</option>
+                        <option value="listening" ${savedStatus?.type === 'listening' ? 'selected' : ''}>Listening</option>
+                        <option value="streaming" ${savedStatus?.type === 'streaming' ? 'selected' : ''}>Streaming</option>
+                        <option value="competing" ${savedStatus?.type === 'competing' ? 'selected' : ''}>Competing</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Text</label>
+                    <input type="text" class="form-control" name="statusText[]" 
+                           placeholder="Enter status text..." maxlength="128" required
+                           value="${savedStatus?.text || ''}">
+                </div>
+            </div>
+            <div class="row mt-3 url-field" style="display: ${savedStatus?.url ? 'block' : 'none'};">
+                <div class="col-12">
+                    <label class="form-label">URL (optional)</label>
+                    <input type="url" class="form-control" name="statusUrl[]" 
+                           placeholder="https://example.com"
+                           value="${savedStatus?.url || ''}">
+                </div>
+            </div>
+        </div>
+    `;
+    
+    container.appendChild(statusDiv);
+    
+    if (savedStatus?.url) {
+        const select = statusDiv.querySelector('select[name="statusType[]"]');
+        toggleUrlField(select);
+    }
+}
+
+async function removeStatus(button) {
+    const statusDiv = button.closest('.card');
+    const statusIndex = Array.from(statusDiv.parentNode.children).indexOf(statusDiv);
+    
+    try {
+        const response = await axios.delete(`/module/status-rotator/status/${statusIndex}?guildId={{guildId}}`);
+        
+        if (response.data.success) {
+            statusDiv.remove();
+            updateStatusNumbers();
+            showAlert('Status rotation deleted successfully', 'success');
+    
+            await loadConfiguration();
+        } else {
+            showAlert('Failed to delete status rotation', 'danger');
+        }
+    } catch (error) {
+        console.error('Error deleting status rotation:', error);
+        showAlert('Error deleting status rotation', 'danger');
+    }
+}
+
+function updateStatusNumbers() {
+    const statusCards = document.querySelectorAll('#statusContainer .card');
+    statusCards.forEach((card, index) => {
+        const title = card.querySelector('.card-title');
+        title.textContent = `Status ${index + 1}`;
+    });
+}
+
+function toggleUrlField(select) {
+    const statusCard = select.closest('.card');
+    const urlField = statusCard.querySelector('.url-field');
+    const urlInput = statusCard.querySelector('input[name="statusUrl[]"]');
+    
+    if (select.value === 'streaming' || select.value === 'watching') {
+        urlField.style.display = 'block';
+        urlInput.required = true;
+    } else {
+        urlField.style.display = 'none';
+        urlInput.required = false;
+    }
+}
+
+async function loadConfiguration() {
+    try {
+        const response = await axios.get(`/module/status-rotator/config?guildId={{guildId}}`);
+        currentConfig = response.data.config;
+        
+        document.getElementById('enabled').checked = currentConfig.enabled;
+        document.getElementById('interval').value = currentConfig.interval / 1000;
+        
+        document.getElementById('statusContainer').innerHTML = '';
+        if (currentConfig.statuses && currentConfig.statuses.length > 0) {
+            currentConfig.statuses.forEach(status => {
+                addStatus(status);
+            });
+        } else {
+            addStatus(); 
+        }
+        
+        updateCurrentStatusDisplay(response.data.currentStatus);
+        
+    } catch (error) {
+        console.error('Error loading configuration:', error);
+        showAlert('Error loading configuration', 'danger');
+    }
+}
+
+async function saveConfiguration() {
+    try {
+        const formData = new FormData(document.getElementById('statusRotatorForm'));
+        const statuses = [];
+        
+        const types = formData.getAll('statusType[]');
+        const texts = formData.getAll('statusText[]');
+        const urls = formData.getAll('statusUrl[]');
+        
+        for (let i = 0; i < types.length; i++) {
+            if (texts[i] && texts[i].trim()) {
+                const status = {
+                    type: types[i],
+                    text: texts[i].trim()
+                };
+                
+                if (urls[i] && urls[i].trim()) {
+                    status.url = urls[i].trim();
+                }
+                
+                statuses.push(status);
+            }
+        }
+        
+        const config = {
+            enabled: formData.get('enabled') === 'on',
+            statuses: statuses,
+            interval: parseInt(formData.get('interval')) * 1000
+        };
+        
+        const response = await axios.post(`/module/status-rotator/config?guildId={{guildId}}`, config);
+        
+        if (response.data.success) {
+            showAlert(response.data.message, 'success');
+            currentConfig = config;
+        } else {
+            showAlert('Failed to save configuration', 'danger');
+        }
+        
+    } catch (error) {
+        console.error('Error saving configuration:', error);
+        if (error.response?.data?.details) {
+            showAlert(`Validation errors: ${error.response.data.details.join(', ')}`, 'danger');
+        } else {
+            showAlert('Error saving configuration', 'danger');
+        }
+    }
+}
+
+async function testStatus() {
+    try {
+        const response = await axios.get(`/module/status-rotator/test?guildId={{guildId}}`);
+        
+        if (response.data.current) {
+            const status = response.data.current;
+            showAlert(`Current status: ${status.type} "${status.text}"`, 'info');
+        } else {
+            showAlert(response.data.message, 'warning');
+        }
+        
+    } catch (error) {
+        console.error('Error testing status:', error);
+        showAlert('Error testing status', 'danger');
+    }
+}
+
+function updateCurrentStatusDisplay(currentStatus) {
+    const container = document.getElementById('currentStatus');
+    
+    if (currentStatus.isEnabled && currentStatus.statuses.length > 0) {
+        const status = currentStatus.statuses[currentStatus.currentIndex];
+        container.innerHTML = `
+            <div class="text-success mb-2">
+                <i class="bi bi-check-circle fs-1"></i>
+            </div>
+            <h6>${status.type} "${status.text}"</h6>
+            <small class="text-muted">
+                Status ${currentStatus.currentIndex + 1} of ${currentStatus.statuses.length}
+            </small>
+        `;
+    } else {
+        container.innerHTML = `
+            <i class="bi bi-hourglass text-muted fs-1 mb-3"></i>
+            <p class="text-muted">No status configured</p>
+        `;
+    }
+}
+
+function showAlert(message, type) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    const container = document.querySelector('.container-fluid');
+    container.insertBefore(alertDiv, container.firstChild);
+    
+    setTimeout(() => {
+        if (alertDiv.parentNode) {
+            alertDiv.remove();
+        }
+    }, 5000);
+}
+
+document.getElementById('statusRotatorForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    saveConfiguration();
+});
+</script> 

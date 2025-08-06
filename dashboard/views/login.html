@@ -1,0 +1,60 @@
+// Copyright (c) 2025 IddoxLatifi | https://discord.gg/KcuMUUAP5T
+// All rights reserved.
+<div class="login-card">
+    <div class="mb-4">
+        <i class="bi bi-shield-lock text-white" style="font-size: 4rem; color: #5865f2;"></i>
+    </div>
+    
+    <h2 class="section-title mb-3">Bot Dashboard Access</h2>
+    <p class="section-subtitle">Restricted to authorized users only</p>
+    
+    <div class="info-box mb-4">
+        <h6><i class="bi bi-info-circle me-2"></i>Access Information</h6>
+        <ul class="list-unstyled small mb-0">
+            <li>• Only server owners can access the dashboard</li>
+            <li>• Server owners can grant access to specific users/roles</li>
+            <li>• Contact your server owner to request access</li>
+        </ul>
+    </div>
+    
+    {{#if error}}
+    <div class="alert alert-danger mb-4">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        {{error}}
+    </div>
+    {{/if}}
+    
+    <div class="mb-4">
+        <a href="/auth/discord" class="discord-btn btn btn-lg w-100">
+            <i class="bi bi-discord me-2"></i>
+            Sign in with Discord
+        </a>
+    </div>
+    
+    <div class="text-muted small">
+        <i class="bi bi-shield-check me-1"></i>
+        Secure authentication via Discord OAuth2
+    </div>
+    
+    <div class="mt-3">
+        <a href="/auth/help" class="text-muted small">
+            <i class="bi bi-question-circle me-1"></i>
+            Having trouble? Get help with OAuth2 setup
+        </a>
+    </div>
+</div>
+
+<style>
+.info-box {
+    background: rgba(58, 143, 217, 0.1);
+    border: 1px solid rgba(58, 143, 217, 0.3);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.alert {
+    background: rgba(220, 53, 69, 0.2);
+    border: 1px solid rgba(220, 53, 69, 0.3);
+    color: #ff6b6b;
+}
+</style> 

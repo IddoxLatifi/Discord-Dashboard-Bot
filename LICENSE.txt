@@ -1,0 +1,62 @@
+IddoxLatifi Source Code License
+Version 1.0 – Effective Date: August 6, 2025
+
+Copyright (c) 2025 IddoxLatifi
+All rights reserved.
+
+This license governs the use of the source code files and associated materials (the Source) created by IddoxLatifi.
+
+By using, copying, forking, or modifying the Source, you (the "Licensee") agree to the following terms and conditions:
+
+1. PERMITTED USES
+------------------
+a) Personal Use:
+   - The Source may be used, copied, and modified for personal, non-commercial purposes only.
+
+b) Forking:
+   - You are allowed to fork this repository for educational, experimental, or personal development purposes.
+
+c) Local Development:
+   - You may run and test the Source on your own devices or servers, provided that no public or commercial deployment occurs.
+
+2. ATTRIBUTION REQUIREMENTS
+-----------------------------
+a) Original Source Notice:
+   - Any use or modification of the Source must clearly state that it is based on work by IddoxLatifi.
+
+b) Preservation of Copyright:
+   - The original copyright notice ("Copyright (c) 2025 IddoxLatifi") must remain intact in all source files.
+
+c) Public Forks:
+   - If the Source is made public via a forked repository (e.g., on GitHub), your repository must include a clear notice referencing the original author (IddoxLatifi) and a link to the original repository.
+
+3. RESTRICTIONS
+----------------
+a) No Commercial Use:
+   - The Source or any derivative works may not be used for commercial purposes without prior written permission from IddoxLatifi.
+
+b) No Rebranding or Misrepresentation:
+   - You may not remove or obscure the original author’s name (IddoxLatifi) or claim the Source as your own work.
+
+c) No Redistribution:
+   - Redistribution of the Source or any substantial portion thereof, modified or unmodified, is strictly prohibited unless:
+     i. It is clearly marked as a fork or derivative of the original,
+     ii. It contains the full unmodified source of the original,
+     iii. All attribution requirements (Section 2) are met.
+
+4. TERMINATION
+---------------
+This license is subject to immediate termination if the Licensee fails to comply with any of its terms. Upon termination, the Licensee must cease all use and destroy all copies of the Software.
+
+5. NO WARRANTY
+---------------
+IN NO EVENT SHALL THE AUTHOR (IDDOXLATIFI) BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+6. CONTACT
+-----------
+For inquiries or requests regarding commercial licensing, please contact:  
+📧 latifimods@gmail.com
+
+---
+
+By using this Source, you acknowledge that you have read, understood, and agreed to the above terms.

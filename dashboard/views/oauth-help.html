@@ -1,0 +1,80 @@
+// Copyright (c) 2025 IddoxLatifi | https://discord.gg/KcuMUUAP5T
+// All rights reserved.
+<div class="login-container">
+    <div class="login-card" style="max-width: 600px;">
+        <div class="mb-4">
+            <i class="bi bi-question-circle text-info" style="font-size: 4rem;"></i>
+        </div>
+        
+        <h2 class="section-title mb-3">OAuth2 Configuration Help</h2>
+        <p class="section-subtitle">Follow these steps to fix the "invalid redirect_uri" error</p>
+        
+        <div class="alert alert-info">
+            <h6><i class="bi bi-info-circle me-2"></i>Current Configuration</h6>
+            <p class="mb-1"><strong>Client ID:</strong> {{clientID}}</p>
+            <p class="mb-0"><strong>Callback URL:</strong> {{callbackURL}}</p>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-gear me-2"></i>Step 1: Discord Developer Portal</h6>
+            </div>
+            <div class="card-body">
+                <ol class="mb-0">
+                    <li>Go to <a href="https://discord.com/developers/applications" target="_blank" class="text-primary">Discord Developer Portal</a></li>
+                    <li>Select your application (Client ID: {{clientID}})</li>
+                    <li>Click on <strong>OAuth2</strong> in the left sidebar</li>
+                    <li>Scroll down to <strong>Redirects</strong> section</li>
+                </ol>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Step 2: Add Redirect URI</h6>
+            </div>
+            <div class="card-body">
+                <ol class="mb-0">
+                    <li>Click <strong>Add Redirect</strong></li>
+                    <li>Enter exactly: <code class="bg-dark text-light p-2 rounded">{{callbackURL}}</code></li>
+                    <li>Click <strong>Save Changes</strong></li>
+                </ol>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-check-circle me-2"></i>Step 3: Verify Configuration</h6>
+            </div>
+            <div class="card-body">
+                <p class="mb-2">Make sure your OAuth2 settings include:</p>
+                <ul class="mb-0">
+                    <li><strong>Client ID:</strong> {{clientID}}</li>
+                    <li><strong>Client Secret:</strong> (your secret from .env file)</li>
+                    <li><strong>Redirect URI:</strong> {{callbackURL}}</li>
+                    <li><strong>Scopes:</strong> identify, guilds</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="alert alert-warning">
+            <h6><i class="bi bi-exclamation-triangle me-2"></i>Important Notes</h6>
+            <ul class="mb-0">
+                <li>The redirect URI must match <strong>exactly</strong> (including http://)</li>
+                <li>No trailing slashes unless specified</li>
+                <li>Changes may take a few minutes to take effect</li>
+            </ul>
+        </div>
+        
+        <div class="mt-4">
+            <a href="/login" class="btn btn-primary me-2">
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to Login
+            </a>
+            <a href="https://discord.com/developers/applications" target="_blank" class="btn btn-secondary">
+                <i class="bi bi-external-link me-2"></i>
+                Open Developer Portal
+            </a>
+        </div>
+    </div>
+</div> 
