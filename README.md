@@ -112,6 +112,13 @@ The bot is now accessible at `http://localhost:3000`!
 
 ---
 
+### Preview 
+<img width="1903" height="922" alt="2" src="https://github.com/user-attachments/assets/0466bb3f-29c9-4e5b-a1a8-4c0b9474a70e" />
+<img width="1917" height="927" alt="3" src="https://github.com/user-attachments/assets/598389ef-9940-48a6-aaa8-66eac609d256" />
+<img width="1904" height="911" alt="4" src="https://github.com/user-attachments/assets/0889bfea-184a-4dd3-a7b5-d1b245cc0615" />
+
+
+
 ## 🌐 Domain Setup
 
 ### Local Development
@@ -366,5 +373,6 @@ For commercial projects or public publication contact me directly on Discord.
 **🚀 Start your own Discord Bot Dashboard now!**
 
 [Installation](#-installation) • [Support](https://discord.gg/KcuMUUAP5T)
+
 
 </div> 
